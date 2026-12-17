@@ -37,6 +37,9 @@ canvas{display:block;margin:0 auto;background:var(--deep);border-radius:8px;touc
 #dead b{font-size:22px;color:var(--red)}
 #ctl{margin:8px auto 0}
 ol{padding-left:1.3em;margin:0 0 8px}li{margin-bottom:4px}
+#how{position:absolute;inset:0;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:18px 16px;background:#070b09f2;border:2px solid var(--gold);border-radius:8px;overflow:auto;font-size:16px;line-height:1.4}
+#how h2{margin:0 0 4px;font-size:22px;font-weight:800;color:var(--gold);text-align:center}
+#how .row{justify-content:center;margin-top:8px}
 </style></head><body>
 <main id="home">
 <p class="kick">12 Days of Christmas Games · Day 7 · Question 4</p>
@@ -49,7 +52,14 @@ ol{padding-left:1.3em;margin:0 0 8px}li{margin-bottom:4px}
 <main id="play" hidden>
 <div id="top"><span class="what">Day 7 · Question 4</span><span id="batt" aria-hidden="true"><span id="cell"><span id="juice" style="display:block"></span></span></span></div>
 <div id="stage"><canvas id="dark" tabindex="0" aria-label="The dark picture. Slide to move the light. On a keyboard, use the arrow keys."></canvas>
-<div id="dead" hidden><b>Low battery</b></div></div>
+<div id="dead" hidden><b>Low battery</b></div>
+<div id="how" hidden role="dialog" aria-labelledby="howT"><h2 id="howT">How to play</h2><ol>
+<li>Slide your finger on the dark picture to move the light.</li>
+<li>The light lasts 10 seconds. Tap <b>Change battery</b> to light it again.</li>
+<li>Count in your head. Don't tap the picture.</li>
+<li>Do Step 2 from the video.</li>
+<li>Type your answer in Messenger.</li></ol>
+<div class="row"><button type="button" id="go2">Start</button></div></div></div>
 <div class="row" id="ctl"><button type="button" id="change" disabled>Change battery</button><button type="button" class="quiet" id="back">Back</button></div>
 <p class="say" id="say" role="status"></p>
 </main>
@@ -90,14 +100,14 @@ const pic=new Image();let picOK=new Promise((y,n)=>{pic.onload=y;pic.onerror=n})
 let word='',art=null,cw=0,ch=0,R=0,P={x:W/2,y:HT/2},on=0,raf=0;
 const show=id=>{for(const s of['home','play'])$(s).hidden=s!==id;scrollTo(0,0)};
 function build(){const c=document.createElement('canvas');c.width=W;c.height=HT;const x=c.getContext('2d');order(GAME,word,HT/N*8).forEach((s,d)=>x.drawImage(pic,s%8*N,Math.floor(s/8)*N,N,N,d%8*N,Math.floor(d/8)*N,N,N));return c}
-function size(){const w=Math.min($('play').clientWidth-32,528,Math.max(240,(innerHeight-170)*W/HT));const d=Math.min(devicePixelRatio||1,3);cw=Math.round(w);ch=Math.round(w*HT/W);cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=cw*d;cv.height=ch*d;g.setTransform(d,0,0,d,0,0);$('ctl').style.width=cw+'px';R=Math.min(80,cw*.2);draw()}
+function size(){const w=Math.min($('play').clientWidth-32,528,Math.max(240,(innerHeight-170)*W/HT));const d=Math.min(devicePixelRatio||1,3);cw=Math.round(w);ch=Math.round(w*HT/W);cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=cw*d;cv.height=ch*d;g.setTransform(d,0,0,d,0,0);$('ctl').style.width=cw+'px';$('how').style.width=cw+'px';R=Math.min(80,cw*.2);draw()}
 const left=()=>Math.max(0,on+LIFE-Date.now());
 function draw(){if(!art||!cw)return;const s=cw/W,px=P.x*s,py=P.y*s,l=left(),a=Math.min(1,l/FADE);
  g.globalAlpha=1;g.fillStyle='#070b09';g.fillRect(0,0,cw,ch);
  if(l>0){g.save();g.globalAlpha=a;g.beginPath();g.arc(px,py,R,0,7);g.clip();const k=s*Z;g.drawImage(art,px-P.x*k,py-P.y*k,W*k,HT*k);
   const v=g.createRadialGradient(px,py,R*.55,px,py,R);v.addColorStop(0,'#070b0900');v.addColorStop(1,'#070b09e6');g.fillStyle=v;g.fillRect(px-R,py-R,2*R,2*R);g.restore();
   g.globalAlpha=a;g.strokeStyle='#f2b632';g.lineWidth=2;g.beginPath();g.arc(px,py,R,0,7);g.stroke();g.globalAlpha=1}
- const f=l/LIFE;$('juice').style.width=Math.round(f*100)+'%';$('batt').className=f<.3?'low':''}
+ const f=on?l/LIFE:1;$('juice').style.width=Math.round(f*100)+'%';$('batt').className=f<.3?'low':''}
 function loop(){draw();if(left()>0)raf=requestAnimationFrame(loop);else dead()}
 function dead(){cancelAnimationFrame(raf);draw();$('dead').hidden=false;$('change').disabled=false;$('say').textContent='';setTimeout(()=>{try{$('change').focus({preventScroll:true})}catch{}},0)}
 function light(){on=Date.now();$('dead').hidden=true;$('change').disabled=true;$('say').textContent='Slide your finger to move the light.';cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);try{cv.focus({preventScroll:true})}catch{}}
@@ -105,7 +115,7 @@ function move(x,y){P={x:Math.min(W,Math.max(0,x)),y:Math.min(HT,Math.max(0,y))};
 $('go').addEventListener('submit',async e=>{e.preventDefault();const w=$('word').value;
  if(!openMap(GAME,w,LOCK)){$('homeSay').textContent='That is not the start word. Look in the Day '+C.day+' video and try again.';$('word').focus();return}
  $('start').disabled=true;$('homeSay').textContent='Getting the flashlight...';
- try{await picOK;word=w;art=build();P={x:W/2,y:HT/2};show('play');size();light();$('homeSay').textContent=''}catch{$('homeSay').textContent='The picture did not load. Check your internet, close this page and open it again.'}
+ try{await picOK;word=w;art=build();P={x:W/2,y:HT/2};on=0;show('play');$('dead').hidden=true;$('change').disabled=true;$('how').hidden=false;size();setTimeout(()=>{try{$('go2').focus({preventScroll:true})}catch{}},0);$('homeSay').textContent=''}catch{$('homeSay').textContent='The picture did not load. Check your internet, close this page and open it again.'}
  $('start').disabled=false});
 let dn=null;
 const at=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*W/b.width}};
@@ -115,6 +125,7 @@ cv.addEventListener('pointerup',e=>{if(dn&&e.pointerId===dn.id)dn=null});
 cv.addEventListener('pointercancel',()=>dn=null);cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();move(P.x+m[0]*45,P.y+m[1]*45)}});
 $('change').addEventListener('click',light);
-$('back').addEventListener('click',()=>{cancelAnimationFrame(raf);art=null;on=0;$('dead').hidden=true;$('word').value='';show('home')});
+$('go2').addEventListener('click',()=>{$('how').hidden=true;light()});
+$('back').addEventListener('click',()=>{cancelAnimationFrame(raf);art=null;on=0;$('dead').hidden=true;$('how').hidden=true;$('word').value='';show('home')});
 addEventListener('resize',()=>{if(art)size()});
 }</script></body></html>
