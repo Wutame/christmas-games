@@ -54,10 +54,7 @@ ol{padding-left:1.3em;margin:0 0 8px}li{margin-bottom:4px}
 <div id="stage"><canvas id="dark" tabindex="0" aria-label="The dark picture. Slide to move the light. On a keyboard, use the arrow keys."></canvas>
 <div id="dead" hidden><b>Low battery</b></div>
 <div id="how" hidden role="dialog" aria-labelledby="howT"><h2 id="howT">How to play</h2><ol>
-<li>Slide your finger on the dark picture to move the light.</li>
-<li>The light lasts 10 seconds. Tap <b>Change battery</b> to light it again.</li>
-<li>Count in your head. Don't tap the picture.</li>
-<li>Do Step 2 from the video.</li>
+<li>Count how many <b id="what">objects</b> are there.</li>
 <li>Type your answer in Messenger.</li></ol>
 <div class="row"><button type="button" id="go2">Start</button></div></div></div>
 <div class="row" id="ctl"><button type="button" id="change" disabled>Change battery</button><button type="button" class="quiet" id="back">Back</button></div>
@@ -94,7 +91,7 @@ class Play{
  hint(now){if(now<this.until||this.done)return null;const open=this.map.map((o,i)=>i).filter(i=>this.map[i][2]===0&&!this.found.has(i));this.until=now+15000;return this.map[open[Math.floor(Math.random()*open.length)]]}
 }
 
-const C={"game":"DAY7-1","day":7,"ht":2016},GAME=C.game,LOCK='2ZRbFIQsxgp2',W=1344,HT=C.ht||1512,N=168,Z=1.7,LIFE=10000,FADE=1200;
+const C={"game":"DAY7-1","day":7,"ht":2016},GAME=C.game,LOCK='2ZRbFIQsxgonutP46dG36PEF32LLFQ==',W=1344,HT=C.ht||1512,N=168,Z=1.7,LIFE=10000,FADE=1200;
 const $=i=>document.getElementById(i),cv=$('dark'),g=cv.getContext('2d');
 const pic=new Image();let picOK=new Promise((y,n)=>{pic.onload=y;pic.onerror=n});picOK.catch(()=>{});pic.src='scene.webp';
 let word='',art=null,cw=0,ch=0,R=0,P={x:W/2,y:HT/2},on=0,raf=0;
@@ -113,8 +110,8 @@ function dead(){cancelAnimationFrame(raf);draw();$('dead').hidden=false;$('chang
 function light(){on=Date.now();$('dead').hidden=true;$('change').disabled=true;$('say').textContent='Slide your finger to move the light.';cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);try{cv.focus({preventScroll:true})}catch{}}
 function move(x,y){P={x:Math.min(W,Math.max(0,x)),y:Math.min(HT,Math.max(0,y))};draw()}
 $('go').addEventListener('submit',async e=>{e.preventDefault();const w=$('word').value;
- if(!openMap(GAME,w,LOCK)){$('homeSay').textContent='That is not the start word. Look in the Day '+C.day+' video and try again.';$('word').focus();return}
- $('start').disabled=true;$('homeSay').textContent='Getting the flashlight...';
+ const m=openMap(GAME,w,LOCK);if(!m){$('homeSay').textContent='That is not the start word. Look in the Day '+C.day+' video and try again.';$('word').focus();return}
+ $('what').textContent=m.x||'objects';$('start').disabled=true;$('homeSay').textContent='Getting the flashlight...';
  try{await picOK;word=w;art=build();P={x:W/2,y:HT/2};on=0;show('play');$('dead').hidden=true;$('change').disabled=true;$('how').hidden=false;size();setTimeout(()=>{try{$('go2').focus({preventScroll:true})}catch{}},0);$('homeSay').textContent=''}catch{$('homeSay').textContent='The picture did not load. Check your internet, close this page and open it again.'}
  $('start').disabled=false});
 let dn=null;
