@@ -84,7 +84,7 @@ class Play{
  hint(now){if(now<this.until||this.done)return null;const open=this.map.map((o,i)=>i).filter(i=>this.map[i][2]===0&&!this.found.has(i));this.until=now+15000;return this.map[open[Math.floor(Math.random()*open.length)]]}
 }
 
-const C={"game":"DAY7-1","day":7},GAME=C.game,LOCK='2ZRbFIQsxgp2',W=1344,HT=1512,N=168,Z=1.7,LIFE=5000,FADE=1200;
+const C={"game":"DAY7-1","day":7},GAME=C.game,LOCK='2ZRbFIQsxgp2',W=1344,HT=1512,N=168,Z=1.7,LIFE=10000,FADE=1200;
 const $=i=>document.getElementById(i),cv=$('dark'),g=cv.getContext('2d');
 const pic=new Image();let picOK=new Promise((y,n)=>{pic.onload=y;pic.onerror=n});picOK.catch(()=>{});pic.src='scene.webp';
 let word='',art=null,cw=0,ch=0,R=0,P={x:W/2,y:HT/2},on=0,raf=0;
