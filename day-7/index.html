@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Find the Houses in the Dark</title>
+<title>Find the hidden objects</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
 <style>
@@ -21,49 +21,38 @@ label{display:block;margin:14px 0 4px;font-weight:700}
 input{width:100%;font:700 20px Montserrat,Arial,sans-serif;color:#111;background:#fff8ea;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:50px}
 button{font:700 17px/1.2 Montserrat,Arial,sans-serif;min-height:48px;padding:12px 20px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#111;cursor:pointer}
 button.quiet{background:none;color:var(--cream);border-color:var(--line)}
-button:disabled{opacity:.45}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .row{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 .say{min-height:1.5em;margin:8px 0 0;text-align:center;font-weight:700}
-#top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:800;font-size:20px}
-#top span{display:flex;align-items:center;gap:6px}#top img{width:36px;height:36px;object-fit:contain}
-#top .full{color:var(--gold)}#time{font-variant-numeric:tabular-nums}
+#top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-weight:800}
+#top .what{display:flex;align-items:center;gap:6px}#top img{width:34px;height:34px;object-fit:contain}
+#batt{display:flex;align-items:center;gap:6px;font-size:15px}
+#cell{width:58px;height:26px;border:3px solid var(--cream);border-radius:5px;padding:2px;position:relative}
+#cell:after{content:"";position:absolute;right:-8px;top:6px;width:5px;height:9px;background:var(--cream);border-radius:0 2px 2px 0}
+#juice{height:100%;width:100%;background:var(--gold);border-radius:2px}
+#batt.low #juice{background:var(--red)}#batt.low{color:var(--red)}
+#stage{position:relative}
 canvas{display:block;margin:0 auto;background:var(--deep);border-radius:8px;touch-action:none;cursor:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.box{background:#1b231e;border:2px solid var(--gold);border-radius:14px;padding:16px;margin:14px 0}
-#code{font:800 clamp(26px,8.5vw,40px)/1.15 Montserrat,Arial,sans-serif;text-align:center;background:#fff8ea;color:#111;border-radius:12px;padding:20px 10px;margin:16px 0;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+#dead{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+#dead b{font-size:22px;color:var(--red)}
+#change{font-size:19px;padding:14px 26px}
 ol{padding-left:1.3em;margin:0 0 8px}li{margin-bottom:4px}
 </style></head><body>
 <main id="home">
 <p class="kick">12 Days of Christmas Games · Day 7 · Question 4</p>
-<h1>Find the Houses in the Dark</h1>
-<div id="pair"><figure><img src="find.webp" alt=""><b>Tap these</b></figure><figure class="no"><img src="skip.webp" alt=""><b>Do not tap</b></figure></div>
-<p class="mid">It is dark. Your lamp lights one small spot.</p>
-<ol><li>Slide your finger anywhere to move the light.</li><li>See a house in the light? Tap it.</li><li>Find them all, then answer Step 2.</li><li>Type your finish code in the group chat.</li></ol>
-<form id="go"><label for="name">Your first name</label><input id="name" maxlength="20" autocomplete="off" spellcheck="false">
-<label for="word">Start word (it is in the Day 7 video)</label><input id="word" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<h1>Find the hidden objects</h1>
+<p class="mid">It is dark. Your flashlight lights one small spot.</p>
+<ol><li>Slide your finger to move the light.</li><li>The battery lasts 5 seconds. Tap <b>Change battery</b> to light it again.</li><li>Count the objects from the Day 7 video in your head.</li><li>Do Step 2 from the video.</li><li>Type your answer in the group chat.</li></ol>
+<form id="go"><label for="word">Start word (it is in the Day 7 video)</label><input id="word" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false">
 <p class="say" id="homeSay" role="alert"></p>
-<div class="row"><button id="start">Start</button></div></form>
+<div class="row"><button id="start">Turn on the flashlight</button></div></form>
 </main>
 <main id="play" hidden>
-<div id="top"><span id="cnt"><img src="find.webp" alt="Found"><b></b></span><span id="time">0:00</span></div>
-<canvas id="dark" tabindex="0" aria-label="The dark picture. Slide to move the light, tap what you find. On a keyboard, use the arrow keys and Enter."></canvas>
+<div id="top"><span class="what">Day 7 · Question 4</span><span id="batt" aria-hidden="true"><span id="cell"><span id="juice" style="display:block"></span></span></span></div>
+<div id="stage"><canvas id="dark" tabindex="0" aria-label="The dark picture. Slide to move the light. On a keyboard, use the arrow keys."></canvas>
+<div id="dead" hidden><b>Low battery</b><button type="button" id="change">Change battery</button></div></div>
 <p class="say" id="say" role="status"></p>
-<div class="row"><button type="button" class="quiet" id="quit">Stop</button><button type="button" class="quiet" id="hint">Hint (wait 15 seconds)</button></div>
-</main>
-<main id="step" hidden>
-<h1 style="margin-top:20px" id="stepHead"></h1>
-<div class="box"><p class="kick" style="text-align:left">Step 2</p><p id="stepText" style="font-weight:700;font-size:19px"></p>
-<form id="stepGo"><label for="num">Your answer (a number)</label><input id="num" inputmode="numeric" maxlength="4" autocomplete="off">
-<p class="say" id="stepSay" role="alert"></p><div class="row"><button id="stepBtn">Check</button></div></form></div>
-<p class="mid" style="color:var(--soft)">Your time keeps running until Step 2 is right.</p>
-</main>
-<main id="end" hidden>
-<h1 style="margin-top:24px">You did it!</h1>
-<p class="mid" id="endTime"></p>
-<p class="mid">Type or paste this code in the group chat now:</p>
-<div id="code"></div>
-<p class="say" id="endSay" role="status"></p>
-<div class="row"><button type="button" class="quiet" id="again">New player</button><button type="button" id="copy">Copy my code</button></div>
+<div class="row"><button type="button" class="quiet" id="back">Back</button></div>
 </main>
 <script>{
 // Shared by the game pages, the checker page and the tests. v1.01: one kind to find, look-alikes not to tap, Step 2, start word may hold numbers.
@@ -96,54 +85,37 @@ class Play{
  hint(now){if(now<this.until||this.done)return null;const open=this.map.map((o,i)=>i).filter(i=>this.map[i][2]===0&&!this.found.has(i));this.until=now+15000;return this.map[open[Math.floor(Math.random()*open.length)]]}
 }
 
-const C={"game":"DAY7-1","day":7,"many":"houses","foundSay":"You found a house!","skipSay":"Not that one! That house has a tree.","step":"Add the number of the month when we celebrate Christmas."},GAME=C.game,MAP='2ZRbFJ8sxmBQrpzo/8LtsLFaikzFM+i3UdGdaU7/5oe+pvy22TTDWEuSGypZEdI7mqFZXzntcZECNg5K1+UIjJS1qcJluKt+FTcEIbRrQTM9P3PawQcnP3VckXxQmHeklFyqBL4OA5sMCpkiQqY02plRe5l62uZOr8rIpFxL2j7836jdo+RvQ9N4PPkKiTmUrALBxNUgTbaIm6EhgC/XXnH6OxLTuHGV69DA3p5vja/5OXTjwf8KPaJjVsRlg7AM5a8DI1CPGWNGJhjnlk1VKgLtFrmOOPgfJVyZ4BM3Fybk4BligTJ/mw1jEc7I9eFG7eFxAlRsi7R5jDO0Nr0fR2xPcbiV5nBc2u/mw0fjlt/UZ3sAH4V7LT1CtTqPP8RMS40nmAfXzz8O9FJ5MME1/QmMaIr1wnJKgfG4uyVGyBPmU0KzjXbYUfQO99UjqrZV77+H+ypORnJUES88oa2FAKy7krDiHKsiApGNqYh1qrM=',W=1344,HT=1512,N=168,Z=1.7,STORE='lightgame-'+GAME;
+const C={"game":"DAY7-1","day":7},GAME=C.game,LOCK='2ZRbFIQsxgp2',W=1344,HT=1512,N=168,Z=1.7,LIFE=5000,FADE=1200;
 const $=i=>document.getElementById(i),cv=$('dark'),g=cv.getContext('2d');
-const save=v=>{try{v?localStorage.setItem(STORE,JSON.stringify(v)):localStorage.removeItem(STORE)}catch{}},load=()=>{try{return JSON.parse(localStorage.getItem(STORE))}catch{return null}};
 const pic=new Image();let picOK=new Promise((y,n)=>{pic.onload=y;pic.onerror=n});picOK.catch(()=>{});pic.src='scene.webp';
-let st=null,pl=null,ans=0,art=null,cw=0,ch=0,R=0,P={x:W/2,y:HT/2},timer=0,flash=null,hintAt=null,waitText='';
-const show=id=>{for(const s of['home','play','step','end'])$(s).hidden=s!==id;scrollTo(0,0)};
-const sec=()=>Math.max(0,Math.floor((Date.now()-st.t0)/1000));
-function build(){const c=document.createElement('canvas');c.width=W;c.height=HT;const x=c.getContext('2d');order(GAME,st.word,72).forEach((s,d)=>x.drawImage(pic,s%8*N,Math.floor(s/8)*N,N,N,d%8*N,Math.floor(d/8)*N,N,N));return c}
-function size(){const w=Math.min($('play').clientWidth-32,528,Math.max(240,(innerHeight-190)*W/HT));const d=Math.min(devicePixelRatio||1,3);cw=Math.round(w);ch=Math.round(w*HT/W);cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=cw*d;cv.height=ch*d;g.setTransform(d,0,0,d,0,0);R=Math.min(80,cw*.2);draw()}
-function draw(){if(!art||!cw)return;const s=cw/W,px=P.x*s,py=P.y*s,wait=Date.now()<pl.until;
- g.fillStyle='#070b09';g.fillRect(0,0,cw,ch);
- for(const i of pl.found){const o=pl.map[i];g.fillStyle='#f2b632';g.beginPath();g.arc(o[0]*s,o[1]*s,5,0,7);g.fill()}
- g.save();g.beginPath();g.arc(px,py,R,0,7);g.clip();
- const k=s*Z;g.drawImage(art,px-P.x*k,py-P.y*k,W*k,HT*k);
- for(const i of pl.found){const o=pl.map[i];g.strokeStyle='#f2b632';g.lineWidth=3;g.beginPath();g.arc(px+(o[0]-P.x)*k,py+(o[1]-P.y)*k,62*k,0,7);g.stroke()}
- const v=g.createRadialGradient(px,py,R*.55,px,py,R);v.addColorStop(0,'#070b0900');v.addColorStop(1,'#070b09e6');g.fillStyle=v;g.fillRect(px-R,py-R,2*R,2*R);
- if(wait){g.fillStyle='#070b09b0';g.fillRect(px-R,py-R,2*R,2*R)}g.restore();
- g.strokeStyle=wait?'#6b5a3a':'#f2b632';g.lineWidth=2;g.beginPath();g.arc(px,py,R,0,7);g.stroke()}
-function counts(){const f=pl.total-pl.left;$('cnt').lastElementChild.textContent=f+' of '+pl.total;$('cnt').className=pl.done?'full':''}
-const say=t=>$('say').textContent=t;
-function tick(){if(!st||st.done)return;$('time').textContent=clock(sec());if(!pl)return;const l=Math.ceil((pl.until-Date.now())/1000);$('hint').disabled=l>0;if(l>0){say(waitText+' '+l);flash=1}else if(flash){flash=null;say(hintAt?'Look in the light now.':'Go!');if(hintAt){P=hintAt;hintAt=null}draw()}}
+let word='',art=null,cw=0,ch=0,R=0,P={x:W/2,y:HT/2},on=0,raf=0;
+const show=id=>{for(const s of['home','play'])$(s).hidden=s!==id;scrollTo(0,0)};
+function build(){const c=document.createElement('canvas');c.width=W;c.height=HT;const x=c.getContext('2d');order(GAME,word,72).forEach((s,d)=>x.drawImage(pic,s%8*N,Math.floor(s/8)*N,N,N,d%8*N,Math.floor(d/8)*N,N,N));return c}
+function size(){const w=Math.min($('play').clientWidth-32,528,Math.max(240,(innerHeight-170)*W/HT));const d=Math.min(devicePixelRatio||1,3);cw=Math.round(w);ch=Math.round(w*HT/W);cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=cw*d;cv.height=ch*d;g.setTransform(d,0,0,d,0,0);R=Math.min(80,cw*.2);draw()}
+const left=()=>Math.max(0,on+LIFE-Date.now());
+function draw(){if(!art||!cw)return;const s=cw/W,px=P.x*s,py=P.y*s,l=left(),a=Math.min(1,l/FADE);
+ g.globalAlpha=1;g.fillStyle='#070b09';g.fillRect(0,0,cw,ch);
+ if(l>0){g.save();g.globalAlpha=a;g.beginPath();g.arc(px,py,R,0,7);g.clip();const k=s*Z;g.drawImage(art,px-P.x*k,py-P.y*k,W*k,HT*k);
+  const v=g.createRadialGradient(px,py,R*.55,px,py,R);v.addColorStop(0,'#070b0900');v.addColorStop(1,'#070b09e6');g.fillStyle=v;g.fillRect(px-R,py-R,2*R,2*R);g.restore();
+  g.globalAlpha=a;g.strokeStyle='#f2b632';g.lineWidth=2;g.beginPath();g.arc(px,py,R,0,7);g.stroke();g.globalAlpha=1}
+ const f=l/LIFE;$('juice').style.width=Math.round(f*100)+'%';$('batt').className=f<.3?'low':''}
+function loop(){draw();if(left()>0)raf=requestAnimationFrame(loop);else dead()}
+function dead(){cancelAnimationFrame(raf);draw();$('dead').hidden=false;$('say').textContent='';setTimeout(()=>{try{$('change').focus({preventScroll:true})}catch{}},0)}
+function light(){on=Date.now();$('dead').hidden=true;$('say').textContent='Slide your finger to move the light.';cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);try{cv.focus({preventScroll:true})}catch{}}
 function move(x,y){P={x:Math.min(W,Math.max(0,x)),y:Math.min(HT,Math.max(0,y))};draw()}
-function tap(x,y){const a=pl.pick(x,y,Date.now());if(a.r==='hit'){st.found=[...pl.found];save(st);counts();say(C.foundSay);if(pl.done)return toStep()}else if(a.r==='old')say('You already found that one.');else if(a.r==='skip'){waitText=C.skipSay+' The lamp comes back in';tick()}else if(a.r==='miss'){waitText='Nothing there. The lamp comes back in';tick()}draw()}
-function toStep(){st.stage='step';save(st);art=null;$('stepHead').textContent=`You found all ${pl.total} ${C.many}!`;$('stepText').textContent=`Take your number, ${pl.total}. ${C.step}`;$('stepSay').textContent='';$('num').value='';show('step')}
-let stepWait=0;
-$('stepGo').addEventListener('submit',e=>{e.preventDefault();if(Date.now()<stepWait)return;const n=parseInt(String($('num').value).replace(/\D/g,''),10);
- if(n===ans){st.done=sec();save(st);return ended()}
- stepWait=Date.now()+3000;$('stepBtn').disabled=true;$('stepSay').textContent='Not right. Read Step 2 again. Try again in 3 seconds.';setTimeout(()=>{$('stepBtn').disabled=false},3000)});
-function ended(){clearInterval(timer);art=null;$('code').textContent=finishCode(GAME,st.name,st.done);$('endTime').textContent='Your time: '+clock(st.done);$('endSay').textContent='';show('end')}
-async function begin(){const m=openMap(GAME,st.word,MAP);pl=new Play(m.m,st.found);ans=m.a;clearInterval(timer);timer=setInterval(tick,250);if(st.stage==='step')return toStep();await picOK;art=build();show('play');counts();say('Slide your finger to move the light.');size();tick()}
-$('go').addEventListener('submit',async e=>{e.preventDefault();const name=cleanName($('name').value),word=$('word').value;
- if(!name){$('homeSay').textContent='Please type your first name with the letters A to Z.';$('name').focus();return}
- if(!openMap(GAME,word,MAP)){$('homeSay').textContent='That is not the start word. Look in the Day '+C.day+' video and try again.';$('word').focus();return}
- $('start').disabled=true;$('homeSay').textContent='Lighting the lamp...';
- try{await picOK;st={name,word,t0:Date.now(),found:[],done:0};save(st);P={x:W/2,y:HT/2};await begin();$('homeSay').textContent=''}catch{st=null;save(null);$('homeSay').textContent='The picture did not load. Check your internet, close this page and open it again.'}
+$('go').addEventListener('submit',async e=>{e.preventDefault();const w=$('word').value;
+ if(!openMap(GAME,w,LOCK)){$('homeSay').textContent='That is not the start word. Look in the Day '+C.day+' video and try again.';$('word').focus();return}
+ $('start').disabled=true;$('homeSay').textContent='Getting the flashlight...';
+ try{await picOK;word=w;art=build();P={x:W/2,y:HT/2};show('play');size();light();$('homeSay').textContent=''}catch{$('homeSay').textContent='The picture did not load. Check your internet, close this page and open it again.'}
  $('start').disabled=false});
 let dn=null;
 const at=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*W/b.width}};
-cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus({preventScroll:true});if(dn)return;try{cv.setPointerCapture(e.pointerId)}catch{}dn={id:e.pointerId,x:e.clientX,y:e.clientY,p:{...P},far:0}});
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const a=at(e);return move(a.x,a.y)}if(!dn||e.pointerId!==dn.id)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.far=Math.max(dn.far,Math.hypot(dx,dy));if(dn.far>9){const f=W/cw*1.15;move(dn.p.x+dx*f,dn.p.y+dy*f)}});
-cv.addEventListener('pointerup',e=>{if(!dn||e.pointerId!==dn.id)return;const d=dn;dn=null;if(e.pointerType==='mouse'){const a=at(e);move(a.x,a.y);return tap(a.x,a.y)}if(d.far>9)return;const a=at(e),s=cw/W,ox=(a.x-P.x)*s,oy=(a.y-P.y)*s;if(Math.hypot(ox,oy)<=R)tap(P.x+ox/(s*Z),P.y+oy/(s*Z));else move(a.x,a.y)});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(dn)return;try{cv.setPointerCapture(e.pointerId)}catch{}dn={id:e.pointerId,x:e.clientX,y:e.clientY,p:{...P}}});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const a=at(e);return move(a.x,a.y)}if(!dn||e.pointerId!==dn.id)return;const f=W/cw*1.15;move(dn.p.x+(e.clientX-dn.x)*f,dn.p.y+(e.clientY-dn.y)*f)});
+cv.addEventListener('pointerup',e=>{if(dn&&e.pointerId===dn.id)dn=null});
 cv.addEventListener('pointercancel',()=>dn=null);cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();move(P.x+m[0]*45,P.y+m[1]*45)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)tap(P.x,P.y)}});
-$('hint').addEventListener('click',()=>{const o=pl.hint(Date.now());if(!o)return;hintAt={x:Math.min(W,Math.max(0,o[0]+(Math.random()-.5)*110)),y:Math.min(HT,Math.max(0,o[1]+(Math.random()-.5)*110))};waitText='The light will move near one. Wait';tick();draw()});
-let sure=0;$('quit').addEventListener('click',()=>{if(Date.now()-sure>4000){sure=Date.now();return say('Tap Stop again to end your game. Your finds will be lost.')}reset()});
-function reset(){clearInterval(timer);st=pl=art=null;hintAt=flash=null;save(null);$('word').value='';show('home')}
-$('again').addEventListener('click',()=>{$('name').value='';reset()});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('endSay').textContent='Copied. Now paste it in the group chat.'}catch{const r=document.createRange();r.selectNodeContents($('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('endSay').textContent='Press and hold the code to copy it, or just type it.'}});
+cv.addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();move(P.x+m[0]*45,P.y+m[1]*45)}});
+$('change').addEventListener('click',light);
+$('back').addEventListener('click',()=>{cancelAnimationFrame(raf);art=null;on=0;$('dead').hidden=true;$('word').value='';show('home')});
 addEventListener('resize',()=>{if(art)size()});
-const old=load();if(old&&old.name&&Array.isArray(old.found)&&Date.now()-old.t0<3*36e5&&openMap(GAME,old.word,MAP)){st=old;if(st.done)ended();else begin().catch(()=>{st=null;show('home')})}
 }</script></body></html>
